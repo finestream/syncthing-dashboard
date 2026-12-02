@@ -10,10 +10,9 @@ on:
 
 permissions:
   contents: read
-  packages: write
 
 jobs:
-  test:
+  unit:
     runs-on: ubuntu-latest
     strategy:
       matrix:
@@ -25,9 +24,27 @@ jobs:
           python-version: ${{ matrix.python }}
       - run: python -m unittest discover -s tests -t . -v
 
-  image:
-    needs: test
+  test:
+    # The required check `test` (ruleset "main (agents)"): every job it needs
+    # passed. pipeline.yml reads the conclusion of this whole workflow.
+    if: always()
+    needs: [unit]
     runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - name: Every job passed
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "$RESULTS"
+          for r in $RESULTS; do [ "$r" = success ] || exit 1; done
+
+  image:
+    needs: unit
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
     steps:
       - uses: actions/checkout@v4
       - uses: docker/setup-qemu-action@v3
