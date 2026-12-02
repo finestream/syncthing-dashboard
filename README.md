@@ -208,6 +208,15 @@ python3 -m tests.live.harness clean      # stop and remove tests/live/run
 Everything lives under `tests/live/run/`, which is ignored by git. Discovery,
 relays and NAT traversal are disabled on the test instances.
 
+## Development
+
+The `test` check runs the unit tests on Python 3.11 and 3.13. Run the same
+tests locally from the repository root:
+
+```sh
+python3 -m unittest discover -s tests -t . -v
+```
+
 ## Licence
 
 MIT, see `LICENSE`.
